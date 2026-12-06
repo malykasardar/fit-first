@@ -1,0 +1,1033 @@
+<title>Fit-First</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* Layout: a DTC fashion storefront. Sticky wordmark bar, a quiet hero line, the shopper app as the
+   centrepiece on a sand panel, the reviewer view beside it. Sand, white, black; colour only for status. */
+:root {
+  --paper: #F3EFEA;      /* sand ground */
+  --sheet: #FFFFFF;
+  --ink: #151311;
+  --muted: #6F675F;
+  --rule: #E4DDD5;
+  --clay: #DDD0C2;       /* garment and soft fills */
+  --mat: #151311;        /* primary actions: black */
+  --mat-soft: #ECE5DD;
+  --tape: #B8956E;       /* tan, the one warm accent */
+  --tape-ink: #151311;
+  --ok: #2F7A50; --ok-soft: #E2EFE6;
+  --warn: #9A6A1E; --warn-soft: #F5EBDA;
+  --bad: #B23E2C; --bad-soft: #F6E1DC;
+  --grid: transparent;
+  --device: #151311;     /* phone bezel, dark in both themes */
+  --shadow: 0 30px 60px -20px rgba(40, 30, 20, 0.25), 0 8px 20px -8px rgba(40, 30, 20, 0.12);
+  --f-display: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;
+  --f-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --s-xs: 0.75rem; --s-sm: 0.875rem; --s-md: 1rem; --s-lg: 1.25rem; --s-xl: 1.75rem; --s-2xl: clamp(2.25rem, 5vw, 3.5rem);
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #12100E; --sheet: #1C1916; --ink: #F2EDE7; --muted: #A69D93; --rule: #2F2A25; --clay: #4A4038;
+  --mat: #F2EDE7; --mat-soft: #2A2520; --tape: #C9A47C; --tape-ink: #12100E;
+  --ok: #7FC498; --ok-soft: #1D2B22; --warn: #DCAA5E; --warn-soft: #2E2416; --bad: #E58371; --bad-soft: #341D18;
+  --shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6), 0 8px 20px -8px rgba(0, 0, 0, 0.4); --device: #000000; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #12100E; --sheet: #1C1916; --ink: #F2EDE7; --muted: #A69D93; --rule: #2F2A25; --clay: #4A4038;
+  --mat: #F2EDE7; --mat-soft: #2A2520; --tape: #C9A47C; --tape-ink: #12100E;
+  --ok: #7FC498; --ok-soft: #1D2B22; --warn: #DCAA5E; --warn-soft: #2E2416; --bad: #E58371; --bad-soft: #341D18;
+  --shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6), 0 8px 20px -8px rgba(0, 0, 0, 0.4); --device: #000000; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: var(--s-md); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h2 { font-family: var(--f-display); font-weight: 500; font-size: var(--s-xl); line-height: 1.15; letter-spacing: -0.01em; }
+h3 { font-family: var(--f-display); font-size: var(--s-md); font-weight: 500; letter-spacing: 0.01em; }
+p { margin: 0; }
+.mono, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: var(--s-sm); }
+.xs { font-size: var(--s-xs); }
+.label { font-family: var(--f-display); font-size: var(--s-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--tape); outline-offset: 2px; }
+
+/* Top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.topbar .wrap { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; padding-block: 14px; }
+.wordmark { font-family: var(--f-display); font-weight: 600; font-size: 1.15rem; letter-spacing: 0.32em; text-transform: uppercase; white-space: nowrap; }
+nav.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs button { background: none; border: 0; padding: 8px 12px; border-radius: 999px; cursor: pointer; color: var(--muted); font-size: var(--s-sm); white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); background: var(--mat-soft); }
+nav.tabs button:hover { color: var(--ink); }
+.tape { display: none; }
+
+/* Hero */
+.hero { padding-block: 40px 8px; display: flex; flex-direction: column; gap: 10px; }
+.hero h1 { font-family: var(--f-display); font-weight: 500; font-size: var(--s-2xl); line-height: 1.02; letter-spacing: -0.02em; max-width: 16ch; }
+.hero p { color: var(--muted); font-size: var(--s-lg); }
+
+/* Pills */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--muted); white-space: nowrap; }
+.chip.sim { background: var(--clay); color: var(--tape-ink); border-color: transparent; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.chip.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+
+main { padding-block: 28px 72px; }
+section.panel { display: flex; flex-direction: column; gap: 24px; }
+.intro { display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+
+/* Shopper bench */
+.bench { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 900px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+.mat { padding: 36px 24px; border-radius: 28px; background: linear-gradient(160deg, var(--mat-soft), var(--clay)); display: flex; justify-content: center; }
+.phone { width: 100%; max-width: 350px; background: var(--sheet); border-radius: 40px; border: 8px solid var(--device); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; min-height: 640px; }
+.phone-bar { display: flex; justify-content: center; align-items: center; padding: 14px 18px 10px; font-family: var(--f-display); font-size: var(--s-xs); letter-spacing: 0.28em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--rule); }
+.screen { padding: 20px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+.screen h2 { font-size: 1.45rem; }
+.btn { display: inline-flex; justify-content: center; align-items: center; gap: 6px; border-radius: 999px; padding: 13px 20px; border: 1px solid var(--ink); background: transparent; cursor: pointer; font-weight: 500; text-align: center; font-size: var(--s-sm); letter-spacing: 0.02em; }
+.btn:hover { background: var(--mat-soft); }
+.btn.primary { background: var(--mat); border-color: var(--mat); color: var(--sheet); }
+.btn.primary:hover { opacity: 0.88; background: var(--mat); }
+.btn[disabled] { opacity: 0.35; cursor: not-allowed; }
+.btn.small { padding: 8px 14px; font-size: var(--s-xs); }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.spacer { flex: 1; }
+.note { font-size: var(--s-sm); padding: 12px 14px; border-radius: 12px; background: var(--paper); }
+.note.warn { background: var(--warn-soft); }
+.note.bad { background: var(--bad-soft); }
+.note.ok { background: var(--ok-soft); }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: var(--s-sm); }
+.check input { margin-top: 3px; accent-color: var(--mat); }
+ul.plain { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+ul.plain li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; font-size: var(--s-sm); }
+ul.plain li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--tape); margin-top: 8px; }
+.persona { display: grid; gap: 1px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 12px; cursor: pointer; text-align: left; background: var(--sheet); }
+.persona[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.persona strong { font-weight: 500; font-size: var(--s-sm); }
+.persona span { font-size: var(--s-xs); color: var(--muted); }
+#presenter-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.measures { width: 100%; border-collapse: collapse; font-size: var(--s-sm); }
+.measures td, .measures th { padding: 10px 2px; border-bottom: 1px solid var(--rule); text-align: left; }
+.measures th { font-weight: 500; color: var(--muted); font-size: var(--s-xs); letter-spacing: 0.1em; text-transform: uppercase; }
+.measures input { width: 5.2em; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); font-family: var(--f-body); font-weight: 500; }
+.conf { display: flex; align-items: center; gap: 10px; }
+.meter { flex: 1; height: 4px; border-radius: 999px; background: var(--rule); position: relative; overflow: hidden; }
+.meter i { position: absolute; inset: 0 auto 0 0; background: var(--mat); border-radius: 999px; }
+.meter b { display: none; }
+.token { border: 1px solid var(--rule); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; background: var(--paper); }
+.scanning { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; flex: 1; text-align: center; }
+.scanframe { width: 150px; height: 230px; border: 1.5px solid var(--ink); border-radius: 80px 80px 20px 20px; position: relative; overflow: hidden; background: var(--paper); }
+.scanframe::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: var(--tape); top: 0; animation: sweep 1.1s ease-in-out infinite alternate; }
+@keyframes sweep { to { top: calc(100% - 2px); } }
+@media (prefers-reduced-motion: reduce) { .scanframe::after { animation: none; top: 50%; } }
+.product-art { border-radius: 18px; background: linear-gradient(180deg, var(--paper), var(--clay)); display: flex; justify-content: center; padding: 26px 14px 18px; }
+
+/* Reviewer view */
+.log { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.log ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.log li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 11px 0; border-top: 1px solid var(--rule); font-size: var(--s-sm); }
+.log li:first-child { border-top: 0; }
+.log .k { font-family: var(--f-mono); font-size: var(--s-xs); color: var(--muted); padding-top: 2px; }
+.log code { font-family: var(--f-mono); font-size: var(--s-xs); background: var(--paper); padding: 1px 6px; border-radius: 6px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: var(--s-sm); margin: 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+
+/* Cards, tables, tiles */
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.tile { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.tile .v { font-family: var(--f-display); font-weight: 500; font-size: 2rem; font-variant-numeric: tabular-nums; line-height: 1.1; letter-spacing: -0.01em; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+table.data { border-collapse: collapse; width: 100%; font-size: var(--s-sm); min-width: 640px; }
+table.data th, table.data td { padding: 12px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+table.data th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-weight: 500; background: var(--sheet); }
+table.data tr:last-child td { border-bottom: 0; }
+table.data td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+.bar .track { flex: 1; height: 4px; background: var(--rule); border-radius: 999px; position: relative; }
+.bar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--mat); }
+.bar .fill.bad { background: var(--bad); }
+.bar .fill.warn { background: var(--warn); }
+.bar .mark { position: absolute; top: -5px; bottom: -5px; width: 1.5px; background: var(--tape); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+select { padding: 9px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; flex-wrap: wrap; background: var(--sheet); }
+.seg button { border: 0; background: transparent; padding: 7px 14px; cursor: pointer; font-size: var(--s-xs); letter-spacing: 0.04em; }
+.seg button[aria-pressed="true"] { background: var(--mat); color: var(--sheet); }
+.queue { display: flex; flex-direction: column; gap: 12px; }
+.qitem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; align-items: start; }
+@media (max-width: 640px) { .qitem { grid-template-columns: minmax(0, 1fr); } }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart text { fill: var(--ink); font-family: var(--f-body); }
+.chart .axis { fill: var(--muted); font-family: var(--f-mono); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: var(--s-sm); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.quote { font-family: var(--f-display); font-weight: 500; font-size: var(--s-2xl); line-height: 1.05; letter-spacing: -0.02em; max-width: 18ch; }
+footer { padding-block: 24px 40px; border-top: 1px solid var(--rule); color: var(--muted); font-size: var(--s-sm); }
+</style>
+
+<div class="topbar"><div class="wrap">
+  <span class="wordmark">Fit—First</span>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="tab-shopper" aria-controls="p-shopper" aria-selected="true">Shop</button>
+    <button role="tab" id="tab-tailor" aria-controls="p-tailor" aria-selected="false">Tailors</button>
+    <button role="tab" id="tab-fair" aria-controls="p-fair" aria-selected="false">Fairness</button>
+    <button role="tab" id="tab-safe" aria-controls="p-safe" aria-selected="false">Safeguards</button>
+    <button role="tab" id="tab-brand" aria-controls="p-brand" aria-selected="false">For brands</button>
+    <button role="tab" id="tab-real" aria-controls="p-real" aria-selected="false">Methodology</button>
+  </nav>
+  <div class="seg" role="group" aria-label="Measurement units"><button id="unit-in" aria-pressed="true">in</button><button id="unit-cm" aria-pressed="false">cm</button></div>
+</div></div>
+<div class="tape" id="tape" aria-hidden="true"></div>
+<div class="wrap">
+  <main>
+    <!-- SHOPPER -->
+    <section class="panel" id="p-shopper" role="tabpanel" aria-labelledby="tab-shopper">
+      <div class="hero"><h1>Made to measure. Cut only when it fits.</h1><p>Scan in a minute. A tailor steps in whenever we're unsure.</p></div>
+      <div class="bench">
+        <div class="stack" style="gap:8px;min-width:0"><p class="label">Shopper app</p><div class="mat"><div class="phone" aria-live="polite">
+          <div class="phone-bar"><span>Northline · made to measure</span></div>
+          <div class="screen" id="screen"></div>
+        </div></div>
+        <div class="card" aria-label="Presenter controls">
+          <div class="row"><h3>Presenter controls</h3><span class="spacer"></span><span class="chip sim">Simulated scans</span></div>
+          <p class="xs muted">Who is scanning when you press Start scan.</p>
+          <div class="stack" style="gap:6px" id="presenter-list"></div>
+          <label class="check" for="val-mode"><input type="checkbox" id="val-mode"> <span><strong>Validation mode</strong> <span class="muted">Compare scans against tape-measured ground truth.</span></span></label>
+        </div></div>
+        <div class="stack" style="gap:8px;min-width:0"><p class="label">Reviewer view</p>
+        <aside class="log" aria-label="Gate log">
+          <div class="row"><h3>Gate log</h3><span class="spacer"></span><span class="xs muted mono" id="log-policy"></span></div>
+          <dl class="kv" id="log-meta"></dl>
+          <ol id="log-steps"></ol>
+          <p class="xs muted">Reason code and gate version stored on every order. Images never leave the phone.</p>
+        </aside></div>
+      </div>
+    </section>
+
+    <!-- TAILOR -->
+    <section class="panel" id="p-tailor" role="tabpanel" aria-labelledby="tab-tailor" hidden>
+      <div class="intro">
+        <h2>Tailor review queue</h2>
+        <p class="muted">Orders the gate won't cut automatically. Numbers only, never images. No quota.</p>
+      </div>
+      <div class="tiles" id="tailor-tiles"></div>
+      <div class="queue" id="queue"></div>
+      <div class="card"><h3>Review log</h3><ol class="small mono" id="review-log" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px"></ol></div>
+    </section>
+
+    <!-- FAIRNESS -->
+    <section class="panel" id="p-fair" role="tabpanel" aria-labelledby="tab-fair" hidden>
+      <div class="intro">
+        <h2>Fairness dashboard</h2>
+        <p class="muted">Pilot simulation · 20,000 orders · launch bar per group: ≥ 90% first-fit, ≤ 2% silent misfits</p>
+      </div>
+      <div class="controls">
+        <label class="label" for="fair-policy">Gate version</label>
+        <select id="fair-policy"></select>
+        <span class="xs muted" id="fair-status"></span>
+      </div>
+      <div class="tiles" id="fair-tiles"></div>
+      <div class="tablewrap"><table class="data" id="fair-table"></table></div>
+      <div class="grid2">
+        <div class="card"><h3>Stop triggers</h3><div id="fair-stops" class="stack"></div></div>
+        <div class="card"><h3>How each rate is counted</h3>
+          <dl class="kv">
+            <dt>Served</dt><dd>garments cut ÷ orders</dd>
+            <dt>First-fit</dt><dd>garments that fit ÷ garments cut</dd>
+            <dt>Silent misfits</dt><dd>automatic cuts that did not fit ÷ orders</dd>
+            <dt>Tailor review</dt><dd>orders sent to a tailor ÷ orders</dd>
+            <dt>Fits</dt><dd>chest, waist and hip each within ±2 cm (±0.8 in)</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAFEGUARD -->
+    <section class="panel" id="p-safe" role="tabpanel" aria-labelledby="tab-safe" hidden>
+      <div class="intro">
+        <p class="label">Changed scenario</p>
+        <p class="quote">“Remove the safeguard. It slows us down.”</p>
+        <p class="muted">Same 20,000 shoppers, three settings. Who absorbs the saving?</p>
+      </div>
+      <div class="tiles" id="safe-tiles"></div>
+      <div class="card chart"><div class="row"><h3>Silent misfits by group</h3><span class="spacer"></span><div class="legend" id="safe-legend"></div></div><div id="safe-chart"></div><p class="xs muted">Silent misfit: a garment cut automatically that does not fit, as a share of all orders in the group. Dashed line: the 2% bar.</p></div>
+      <div class="card"><h3>The same sample shoppers, safeguard on and off</h3><div class="tablewrap" style="border:0"><table class="data" id="safe-personas"></table></div></div>
+    </section>
+
+    <!-- BRAND -->
+    <section class="panel" id="p-brand" role="tabpanel" aria-labelledby="tab-brand" hidden>
+      <div class="intro">
+        <h2>Brand portal · Northline</h2>
+        <p class="muted">Totals and one-order measurement tokens. No profiles, images, weight or BMI.</p>
+      </div>
+      <div class="tiles" id="brand-tiles"></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Token requests</h3>
+          <p class="small muted" id="brand-token-note"></p>
+          <div class="stack" id="brand-actions"></div>
+        </div>
+        <div class="card"><h3>Responses</h3><ol class="small" id="brand-log" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px"></ol></div>
+      </div>
+    </section>
+
+    <!-- REAL -->
+    <section class="panel" id="p-real" role="tabpanel" aria-labelledby="tab-real" hidden>
+      <div class="intro">
+        <h2>Methodology</h2>
+        <p class="muted">What runs live today, what is simulated, and what is on the roadmap.</p>
+      </div>
+      <div class="tablewrap"><table class="data">
+        <thead><tr><th>Status</th><th>What</th></tr></thead>
+        <tbody>
+          <tr><td><span class="chip ok">Live</span></td><td>Confidence gate, targeted rescan, tailor routing, seated and loose-clothing rules, pattern-range refusal, shopper corrections, one-order consent tokens (issue, redeem, refuse, revoke), reason codes and gate log, per-group dashboard and stop-trigger checks</td></tr>
+          <tr><td><span class="chip ok">Live (beta)</span></td><td>Photo check on the shopper's own device, using Google's MediaPipe pose model: finds the person, checks the whole body is in frame, detects a seated pose and scores image contrast. The photo is never uploaded. The contrast score and seated rule are uncalibrated rules of thumb, tested on a handful of photos.</td></tr>
+          <tr><td><span class="chip sim">Simulated</span></td><td>Centimetre measurements and their errors (no measurement model), loose-clothing detection, tailor video calls, workshops, delivery and whether a garment fits</td></tr>
+          <tr><td><span class="chip warn">Assumption</span></td><td>Error sizes per body group, lighting and clothing; detector recall; tailor accuracy; shopper behaviour; costs. Listed below and in <span class="mono">gate.js</span></td></tr>
+          <tr><td><span class="chip">Roadmap</span></td><td>On-device measurement model, a 300-person validation study with tape-measured ground truth, the 500-order pilot, real cost data</td></tr>
+        </tbody>
+      </table></div>
+      <div class="card"><h3>Assumptions in this build</h3><div class="tablewrap" style="border:0"><table class="data" id="assump"></table></div></div>
+    </section>
+  </main>
+</div>
+
+
+<script src="gate.js"></script>
+<script src="photo-check.js"></script>
+<script>
+(function () {
+'use strict';
+const F = window.FitFirst;
+const SEED = 20261205, N = 20000;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pct = (a, b, d = 1) => (b ? (100 * a / b).toFixed(d) + '%' : '—');
+// Display units. Everything is computed in cm; inches are for display and input only.
+const UNIT = { u: 'in' };
+try { const u = localStorage.getItem('ff-unit'); if (u === 'cm' || u === 'in') UNIT.u = u; } catch (e) {}
+const toU = (x) => (UNIT.u === 'in' ? x / 2.54 : x);
+const fromU = (v) => (UNIT.u === 'in' ? v * 2.54 : v);
+const cm = (x) => (UNIT.u === 'in' ? String(Math.round(toU(x) * 4) / 4) : (Math.round(x * 2) / 2).toFixed(1));
+const len = (x) => cm(x) + ' ' + UNIT.u;
+const tol = () => (UNIT.u === 'in' ? '±0.8 in (2 cm)' : '±2 cm');
+const STEP = () => (UNIT.u === 'in' ? '0.25' : '0.5');
+const GROUPS = ['near', 'plus', 'maternity', 'seated'];
+const GROUP_NAME = { near: 'Near fit model', plus: 'Plus-size', maternity: 'Maternity', seated: 'Seated' };
+
+// ---------------- tape band ticks ----------------
+// The tape band labels every major tick: 10 cm per tick, or 4 in per tick in inch mode.
+function drawTape() { const t = $('#tape'); let h = ''; for (let i = 1; i <= 40; i++) h += `<span style="left:${i * 60}px">${UNIT.u === 'in' ? i * 4 : i * 10}</span>`; t.innerHTML = h; }
+drawTape();
+
+// ---------------- tabs ----------------
+const tabs = [...document.querySelectorAll('nav.tabs button')];
+function showTab(id) {
+  tabs.forEach((b) => { const on = b.id === id; b.setAttribute('aria-selected', on); document.getElementById(b.getAttribute('aria-controls')).hidden = !on; });
+  if (id === 'tab-fair') renderFair();
+  if (id === 'tab-safe') renderSafe();
+  if (id === 'tab-tailor') renderTailor();
+  if (id === 'tab-brand') renderBrand();
+  try { localStorage.setItem('ff-tab', id); } catch (e) {}
+}
+tabs.forEach((b) => b.addEventListener('click', () => showTab(b.id)));
+
+// ---------------- demo shoppers (seeds chosen so each shows its path) ----------------
+const PERSONAS = {
+  ordinary:  { name: 'Standing, fitted top, good light', who: 'Near the fit model', seed: 1, o: { group: 'near', skin: 'III-IV', poorLight: false, loose: false } },
+  lowlight:  { name: 'Dim room in the evening', who: 'Darker skin, low image contrast', seed: 6, o: { group: 'near', skin: 'V-VI', poorLight: true, loose: false } },
+  hoodie:    { name: 'Scanning in a loose hoodie', who: 'Near the fit model', seed: 1, o: { group: 'near', skin: 'I-II', poorLight: false, loose: true } },
+  plus:      { name: 'Plus-size shopper', who: 'Body far from the fit model', seed: 6, o: { group: 'plus', skin: 'V-VI', poorLight: false, loose: false } },
+  maternity: { name: 'Pregnant shopper (declared)', who: 'Maternity mode', seed: 33, o: { group: 'maternity', skin: 'I-II', poorLight: false, loose: false, maternityDeclared: true } },
+  seated:    { name: 'Wheelchair user, seated scan', who: 'Seated mode', seed: 1, o: { group: 'seated', skin: 'III-IV', poorLight: false, loose: false } },
+  outside:   { name: 'Body larger than the pattern range', who: 'Chest 139 cm (54.7 in)', seed: 1, o: { group: 'plus', skin: 'III-IV', poorLight: false, loose: false, trueM: { chest: 139, waist: 131, hip: 141 } } }
+};
+const shopperFor = (k) => F.sampleShopper(F.makeRng(PERSONAS[k].seed), PERSONAS[k].o);
+const orderRng = (k) => F.makeRng(PERSONAS[k].seed * 7 + 1);
+
+// ---------------- session state ----------------
+const tokens = F.createTokenStore();
+const session = { orders: [], reviewLog: [], brandLog: [], nextOrder: 1042 };
+let S;
+const VAL = { on: false }; // validation mode for testers; survives starting a new order
+let photoCanvas = null; // the last checked photo, kept so re-rendering the screen can redraw it
+function resetFlow() {
+  const keep = S ? { persona: S.persona, source: S.source } : { persona: 'ordinary', source: 'sample' };
+  S = { screen: 'product', persona: keep.persona, source: keep.source, consent: false, adult: false, choices: {}, trace: null, edited: {}, order: null, scanToken: 0, deliveredOk: null, custom: null, photo: null, build: 'near' };
+  photoCanvas = null;
+}
+resetFlow();
+
+function compute() {
+  const custom = S.custom;
+  const shopper = custom ? custom.shopper : shopperFor(S.persona);
+  S.shopper = shopper;
+  const rng = custom ? F.makeRng(custom.seed) : orderRng(S.persona);
+  const ch = S.choices.changeClothes === false ? { skipRescan: false, changeClothes: false }
+    : { skipRescan: S.choices.skipRescan ?? false, changeClothes: S.choices.changeClothes ?? true };
+  S.trace = F.runOrder(rng, shopper, 'C_v2', ch);
+  if (custom) S.trace.steps.unshift(custom.step);
+}
+
+// Which decision is pending, given the full trace and the choices made so far.
+function pending() {
+  const t = S.trace;
+  const looseIdx = t.steps.findIndex((s) => s.step === 'gate' && s.reason === 'LOOSE');
+  if (looseIdx >= 0 && S.choices.changeClothes === undefined) return { kind: 'loose', cut: looseIdx + 1 };
+  // A rescan was offered (the default path takes it): ask the shopper first.
+  if (t.rescanned && S.choices.skipRescan === undefined) {
+    const i = t.steps.findIndex((s) => s.step === 'gate' && s.decision === 'low-confidence');
+    return { kind: 'lowconf', cut: i + 1, step: t.steps[i] };
+  }
+  return null;
+}
+
+// ---------------- screens ----------------
+const scr = $('#screen');
+function go(screen) { S.screen = screen; render(); }
+
+// Presenter controls sit outside the phone: they choose who is scanning, so the app itself stays clean.
+function renderPresenter() {
+  const list = $('#presenter-list');
+  const items = Object.entries(PERSONAS).map(([k, p]) => [k, p.name, p.who]).concat([['photo', 'My own photo', 'Live photo check, simulated measurements']]);
+  list.innerHTML = items.map(([k, name, who]) => {
+    const on = k === 'photo' ? S.source === 'photo' : (S.source !== 'photo' && S.persona === k);
+    return `<button class="persona" data-p="${k}" aria-pressed="${on}"><strong>${esc(name)}</strong><span>${esc(who)}</span></button>`;
+  }).join('');
+  list.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.p === 'photo') S.source = 'photo'; else { S.source = 'sample'; S.persona = b.dataset.p; }
+    render();
+  }));
+}
+
+function render() {
+  renderLog();
+  renderPresenter();
+  const f = SCREENS[S.screen];
+  scr.innerHTML = f();
+  scr.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+  if (BIND[S.screen]) BIND[S.screen]();
+}
+
+const shirt = `<svg viewBox="0 0 200 160" width="220" height="176" role="img" aria-label="Oxford shirt">
+  <path d="M68 20 L50 28 L18 50 L32 80 L50 70 L50 148 Q100 154 150 148 L150 70 L168 80 L182 50 L150 28 L132 20 Q100 38 68 20 Z" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M68 20 L86 44 L100 32 L114 44 L132 20" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="100" y1="34" x2="100" y2="150" stroke="var(--ink)" stroke-width="1"/>
+  <g fill="var(--ink)"><circle cx="104" cy="56" r="1.6"/><circle cx="104" cy="78" r="1.6"/><circle cx="104" cy="100" r="1.6"/><circle cx="104" cy="122" r="1.6"/></g></svg>`;
+
+// Northline's graded size chart (body measurements, cm) and ease per fit preference.
+// The shirt is cut from the nearest size, adjusted to the shopper within the pattern's range.
+const SIZE_CHART = [
+  ['XS', { chest: 84, waist: 70, hip: 88 }], ['S', { chest: 90, waist: 76, hip: 94 }], ['M', { chest: 96, waist: 82, hip: 100 }],
+  ['L', { chest: 102, waist: 88, hip: 106 }], ['XL', { chest: 110, waist: 96, hip: 114 }], ['XXL', { chest: 118, waist: 106, hip: 122 }],
+  ['3XL', { chest: 126, waist: 116, hip: 130 }]
+];
+const FITS = { snug: { label: 'Snug', ease: { chest: 6, waist: 6, hip: 6 } }, regular: { label: 'Regular', ease: { chest: 10, waist: 10, hip: 8 } }, relaxed: { label: 'Relaxed', ease: { chest: 14, waist: 14, hip: 12 } } };
+function shirtSpec(m, fit) {
+  const [size, base] = SIZE_CHART.reduce((a, b) => (Math.abs(b[1].chest - m.chest) < Math.abs(a[1].chest - m.chest) ? b : a));
+  const adj = {}, finished = {};
+  F.MEASURES.forEach((k) => { adj[k] = m[k] - base[k]; finished[k] = m[k] + FITS[fit].ease[k]; });
+  return { size, adj, finished, fit: FITS[fit].label };
+}
+// The measurements currently on screen, in cm: the scan, with any shopper edits applied.
+function currentMeasures(base) { const m = { ...base }; F.MEASURES.forEach((k) => { if (S.edited[k] !== undefined) m[k] = S.edited[k]; }); return m; }
+function captureEdits(base) {
+  F.MEASURES.forEach((k) => {
+    const el = document.getElementById('m-' + k); if (!el) return;
+    const v = fromU(parseFloat(el.value));
+    if (!isNaN(v) && Math.abs(v - (S.edited[k] ?? base[k])) >= 0.3) S.edited[k] = v;
+  });
+}
+const delta = (x) => (x >= 0 ? '+' : '−') + cm(Math.abs(x)) + ' ' + UNIT.u;
+function shirtBlock(m, interactive) {
+  const sp = shirtSpec(m, S.fit || 'regular');
+  return `<div class="stack" style="gap:8px;padding:12px;border:1px solid var(--rule);border-radius:12px">
+    <div class="row"><strong class="small">Your shirt</strong><span class="spacer"></span><span class="xs muted">Oxford · white</span></div>
+    ${interactive ? `<div class="seg" role="group" aria-label="Fit preference" style="align-self:flex-start">${Object.entries(FITS).map(([k, f]) => `<button type="button" data-fit="${k}" aria-pressed="${(S.fit || 'regular') === k}">${f.label}</button>`).join('')}</div>` : `<span class="small">${sp.fit} fit</span>`}
+    <p class="small">Cut from size <strong>${sp.size}</strong>, adjusted to you: ${F.MEASURES.map((k) => `${k} <span class="mono">${delta(sp.adj[k])}</span>`).join(' · ')}</p>
+    <p class="xs muted">Finished shirt: ${F.MEASURES.map((k) => `${k} ${len(sp.finished[k])}`).join(' · ')}. Sleeve and length from size ${sp.size}.</p>
+  </div>`;
+}
+
+function measuresTable(m, editable, extra) {
+  const rows = F.MEASURES.map((k) => `<tr><td>${k[0].toUpperCase() + k.slice(1)}</td>
+    <td>${editable ? `<input id="m-${k}" type="number" step="${STEP()}" value="${cm(S.edited[k] ?? m[k])}" aria-label="${k} in ${UNIT.u}"> ${UNIT.u}` : `<span class="mono">${len(m[k])}</span>`}</td>
+    ${extra ? `<td class="xs muted mono">${extra(k)}</td>` : ''}</tr>`).join('');
+  return `<table class="measures"><thead><tr><th>Measure</th><th>Value</th>${extra ? '<th>Uncertainty</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+const SCREENS = {
+  product: () => `
+    <div class="product-art">${shirt}</div>
+    <div class="stack" style="gap:4px"><p class="label">Northline · pilot line</p><h2>Oxford shirt, made to measure</h2><p>€89 · ships in 3–5 days</p></div>
+    <p class="small muted">Cut from Northline's own pattern, adjusted to you, sewn by a partner workshop. No stock is made in advance.</p>
+    <div class="stack"><button class="btn primary" data-go="consent">Get it made to my measurements</button><button class="btn" data-go="tape">I'd rather use a tape measure</button></div>`,
+
+  consent: () => `
+    <h2>Before you scan</h2>
+    <ul class="plain">
+      <li><span><strong>What we measure:</strong> chest, waist and hip, from two short phone scans.</span></li>
+      <li><span><strong>What leaves your phone:</strong> only those three numbers. The images are processed and deleted on the phone.</span></li>
+      <li><span><strong>Who gets them:</strong> Northline, for this one order, for 30 days. You can revoke access until they use it.</span></li>
+      <li><span><strong>What we never do:</strong> sell your data, or work out your weight, BMI, health or pregnancy.</span></li>
+    </ul>
+    <label class="check"><input type="checkbox" id="c-consent" ${S.consent ? 'checked' : ''}> I agree to share these three measurements with Northline for this order.</label>
+    <label class="check"><input type="checkbox" id="c-adult" ${S.adult ? 'checked' : ''}> I am 18 or older.</label>
+    <div class="stack"><button class="btn primary" id="to-setup" ${S.consent && S.adult ? '' : 'disabled'}>Continue to scan</button><button class="btn" data-go="tape">Use a tape measure instead</button></div>`,
+
+  setup: () => {
+    const mode = S.source === 'photo' ? 'standing' : (PERSONAS[S.persona].o.group === 'seated' ? 'seated' : 'standing');
+    return `
+    <h2>Scan your body</h2>
+    <p class="small muted">Two quick photos, front and side. About a minute.</p>
+    <div class="seg" role="group" aria-label="Scan mode" style="align-self:flex-start">${[['standing', 'Standing'], ['seated', 'Seated'], ['helper', 'With a helper']].map(([k, l]) => `<button type="button" aria-pressed="${mode === k}" tabindex="-1">${l}</button>`).join('')}</div>
+    <ul class="plain">
+      <li><span>Fitted clothes, nothing loose</span></li>
+      <li><span>Face a window or lamp</span></li>
+      <li><span>Phone at waist height, about 2 m away</span></li>
+    </ul>
+    <button class="btn primary" id="start-scan">Start scan</button>
+    <button class="btn" id="to-photo">Upload photos instead</button>`;
+  },
+
+  photo: () => {
+    const P = S.photo || {};
+    const r = P.result;
+    let actions = '';
+    if (r) {
+      if (r.decision === 'pass') actions = `<button class="btn primary" id="photo-continue">Continue</button>`;
+      else if (r.decision === 'tailor') actions = `<div class="note small">${esc(F.REASONS.SEATED)}</div><button class="btn primary" id="photo-continue">Continue to the tailor check</button>`;
+      else if (r.decision === 'low-contrast') actions = `<div class="note warn small"><strong>A little too dark.</strong> Face a window or lamp and turn on the room light.</div><button class="btn primary" id="photo-retake">Retake</button><button class="btn" id="photo-tailor">Have a tailor measure me instead</button><p class="xs muted">Free, same price, adds up to 24 hours.</p>`;
+      else actions = `<div class="note warn small">${r.reason === 'NO_PERSON' ? '<strong>We couldn’t see you clearly.</strong> Try a photo of just you, head to feet.' : '<strong>Step back a little</strong> so we can see you from head to feet.'}</div><button class="btn primary" id="photo-retake">Retake</button>`;
+    }
+    return `<h2>${r ? (r.decision === 'pass' ? 'Looks good' : 'Almost there') : 'Upload your photo'}</h2>
+      <p class="small muted">Checked on this phone. Never uploaded.</p>
+      ${r || P.busy ? '' : `<div class="row"><label class="btn small primary" for="photo-file">Choose a photo</label><input id="photo-file" type="file" accept="image/*" hidden><button class="btn small" id="cam-start">Use camera</button></div>
+      <div class="stack" id="cam-wrap" hidden><video id="cam" playsinline muted style="width:100%;border-radius:10px;background:var(--paper)"></video><button class="btn small primary" id="cam-snap">Take photo</button></div>`}
+      <canvas id="photo-canvas" style="width:100%;border-radius:10px;background:var(--paper)" ${r ? '' : 'hidden'}></canvas>
+      ${P.status ? `<p class="small" role="status">${esc(P.status)}</p>` : ''}
+      ${r ? photoChecks(r) : ''}
+      ${r && r.decision !== 'retake' && VAL.on ? `<div class="stack note" style="gap:8px">
+        <p class="label">Validation mode · internal</p>
+        <p class="small"><strong>Tape-measured ground truth.</strong> <span class="muted">The simulated scan adds realistic error around these, and the fit is judged against them. Shoppers never see this.</span></p>
+        <div class="row">${F.MEASURES.map((k) => `<label class="small" style="display:flex;flex-direction:column;gap:2px">${k[0].toUpperCase() + k.slice(1)}<input id="true-${k}" type="number" step="0.5" min="0" value="${S.tapeTrue && S.tapeTrue[k] ? S.tapeTrue[k] : ''}" style="width:5.5em;padding:6px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);font-family:var(--f-mono)"></label>`).join('')}
+          <label class="small" style="display:flex;flex-direction:column;gap:2px">Units<select id="true-unit"><option value="cm" ${(S.tapeUnit || UNIT.u) === 'cm' ? 'selected' : ''}>cm</option><option value="in" ${(S.tapeUnit || UNIT.u) === 'in' ? 'selected' : ''}>inches</option></select></label></div>
+        <label class="small" for="build">Scan error to simulate</label>
+        <select id="build" ${r.seated ? 'disabled' : ''}>${['near', 'plus', 'maternity'].map((g) => `<option value="${g}" ${S.build === g ? 'selected' : ''}>${GROUP_NAME[g]}</option>`).join('')}</select></div>` : ''}
+      ${actions}
+      <button class="btn" data-go="setup">Back</button>`;
+  },
+
+  scanning: () => `<div class="scanning"><div class="scanframe" aria-hidden="true"></div><p class="mono" id="scan-msg">Scan 1 of 2…</p><p class="xs muted">Hold still</p></div>`,
+
+  result: () => resultScreen(),
+
+  tape: () => {
+    const s = shopperFor(S.persona);
+    return `<h2>Measure with a tape</h2><p class="small muted">Measure over a fitted top. A tailor can guide you on a video call if you prefer.</p>
+      ${measuresTable({ chest: s.trueM.chest + 0.5, waist: s.trueM.waist + 0.5, hip: s.trueM.hip - 0.5 }, true)}
+      <label class="check"><input type="checkbox" id="t-consent"> Share these with Northline for this order.</label>
+      <button class="btn primary" id="tape-order">Place order</button><button class="btn" data-go="product">Back</button>`;
+  },
+
+  order: () => {
+    const o = S.order;
+    const tk = o.token;
+    return `<p class="label">Order ${o.id} placed</p><h2>Your shirt is being cut</h2>
+      <p class="small muted">${o.route === 'tailor' ? 'Measured by a Fit-First tailor.' : o.route === 'tape' ? 'From your tape measurements.' : 'Measured from your scan.'}</p>
+      ${shirtBlock(o.measures, false)}
+      <div class="token"><div class="row"><strong class="small">Fit Passport token</strong><span class="spacer"></span><span class="chip ${tk.revoked ? 'bad' : tk.used ? '' : 'ok'}">${tk.revoked ? 'Revoked' : tk.used ? 'Used by Northline' : 'Active'}</span></div>
+        <p class="mono small">${esc(tk.id)} · Northline · order ${o.id}</p>
+        <p class="small">Shares: ${tk.fields.map((f) => `${f} ${len(tk.measures[f])}`).join(', ')} (rounded)</p>
+        <p class="xs muted">Expires ${tk.expires}. One use only.</p>
+        ${tk.used || tk.revoked ? '' : '<button class="btn small" id="revoke">Revoke access</button>'}</div>
+      <button class="btn primary" data-go="delivery">Skip ahead to delivery</button>
+      <button class="btn" id="new-order">Start another order</button>`;
+  },
+
+  delivery: () => {
+    const o = S.order;
+    const fits = o.fit;
+    return `<p class="label">Delivered · order ${o.id}</p><h2>How does it fit?</h2>
+      <p class="small muted">Not quite right? Your first alteration or a remake is free, no questions asked.</p>
+      <div class="stack"><button class="btn primary" id="new-order">It fits</button><button class="btn" id="complain">It doesn't fit: free alteration</button></div>`;
+  },
+
+  alteration: () => `<p class="label">Order ${S.order.id}</p><h2>Free alteration booked</h2>
+    <p class="small">A courier collects the shirt. ${S.order.worst <= F.ASSUMPTIONS.alterationLimitCm ? 'The workshop will alter it.' : 'It is too far off to alter, so the workshop will remake it.'}</p>
+    <div class="note small">Logged against gate <span class="mono">v2</span>, route <span class="mono">${esc(S.order.route)}</span>, reason <span class="mono">${esc(S.order.reason)}</span>. The weekly fairness review counts every complaint by group.</div>
+    <button class="btn" id="new-order">Start another order</button>`,
+
+  abandoned: () => `<h2>Order cancelled</h2><p class="small muted">No measurements were shared. You can come back and scan in fitted clothes any time, or use a tape measure.</p><button class="btn" id="new-order">Start again</button>`
+};
+
+function resultScreen() {
+  const t = S.trace, p = pending();
+  if (p && p.kind === 'loose') return `
+    <span class="chip warn" style="align-self:flex-start">Scan refused</span><h2>We can't measure through loose clothing</h2>
+    <p class="small">${esc(F.REASONS.LOOSE)}</p>
+    <div class="note small">Loose fabric adds ${UNIT.u === 'in' ? '0.4–1 in' : '1–2.5 cm'} to every measurement, and the scanner cannot tell by how much. Cutting from it would waste your shirt.</div>
+    <div class="stack"><button class="btn primary" id="changed">I've changed: scan again</button><button class="btn" id="giveup">Cancel the order</button></div>`;
+  if (p && p.kind === 'lowconf') return `
+    <span class="chip warn" style="align-self:flex-start">Not ready to cut</span><h2>Let's get a clearer scan</h2>
+    <p class="small">${esc(F.REASONS[p.step.reason])}</p>
+    ${confMeter(p.step.confidence)}
+    <div class="stack"><button class="btn primary" id="rescan">Scan once more with guidance</button>
+    <p class="xs muted">Face a window or lamp and turn on the room light. Takes about 30 seconds.</p>
+    <button class="btn" id="skip">Go straight to a tailor instead</button>
+    <p class="xs muted">Free, same price, adds up to 24 hours. Your choice either way.</p></div>`;
+  if (t.outcome === 'abandoned') { return SCREENS.abandoned(); }
+  if (t.refusedRange) return `
+    <span class="chip bad" style="align-self:flex-start">Not available in your size yet</span><h2>We won't stretch the pattern</h2>
+    <p class="small">${esc(F.REASONS.OUT_OF_RANGE)}</p>
+    <div class="note small">Northline's pattern goes up to chest ${len(132)}, waist ${len(126)}, hip ${len(136)}. Extending it is the brand's decision, and we report every refusal to them by size.</div>
+    <div class="stack"><button class="btn primary" id="notify">Tell me when it comes in my size</button><button class="btn" id="new-order">Back to the shop</button></div>`;
+  if (t.route === 'tailor') {
+    const reason = t.reason === 'SHOPPER_CHOSE_TAILOR' ? 'SHOPPER_CHOSE_TAILOR' : t.reason;
+    const seated = reason === 'SEATED';
+    return `<span class="chip" style="align-self:flex-start">Tailor check</span><h2>A tailor will measure you</h2>
+      <p class="small">${esc(F.REASONS[reason] || F.REASONS.LOW_CONFIDENCE)}${reason === 'SHAPE_UNCERTAIN' ? ' Scanning again would not change this, so we will not ask you to.' : ''}</p>
+      ${seated ? '<div class="note small">Seated orders fit first time about 86% of the time. Your first alteration is always free.</div>' : ''}
+      <fieldset class="stack" style="border:0;padding:0;margin:0"><legend class="label" style="margin-bottom:6px">Pick a time (video call, never recorded)</legend>
+        <label class="check"><input type="radio" name="slot" checked> Today, 18:00</label><label class="check"><input type="radio" name="slot"> Tomorrow, 10:30</label></fieldset>
+      <p class="xs muted">Free · same price · adds up to 24 hours</p>
+      <button class="btn primary" id="book">Book the tailor check</button>`;
+  }
+  // auto-cut ready
+  const conf = t.confidence;
+  return `<span class="chip ok" style="align-self:flex-start">Ready</span><h2>Your measurements</h2>
+    ${confMeter(conf)}
+    ${measuresTable(t.cutMeasures, true)}
+    <p class="xs muted">Know your numbers? Tap one to adjust it.</p>
+    ${shirtBlock(currentMeasures(t.cutMeasures), true)}
+    <button class="btn primary" id="place">Place order · €89</button>`;
+}
+
+function photoChecks(r) {
+  const c = r.contrast ? r.contrast.score : null;
+  const item = (ok, text) => `<li style="display:flex;gap:10px;align-items:center"><span class="chip ${ok ? 'ok' : 'bad'}" style="padding:2px 8px">${ok ? '✓' : '✕'}</span><span class="small">${text}</span></li>`;
+  if (!r.personFound) return `<ul class="stack" style="list-style:none;padding:0;margin:0;gap:8px">${item(false, 'Person in view')}</ul>`;
+  return `<ul class="stack" style="list-style:none;padding:0;margin:0;gap:8px">
+    ${item(r.fullBody || r.seated, 'Whole body in view')}
+    ${c !== null ? item(c >= window.PhotoCheck.BARS.contrast, c >= window.PhotoCheck.BARS.contrast ? 'Good light' : 'Light too dim') : ''}
+    ${item(true, r.seated ? 'Seated pose' : 'Standing pose')}
+  </ul>`;
+}
+
+// Draw an image (file or video frame) onto a working canvas, at most 960 px on its long side.
+function toCanvas(src, w, h) {
+  const k = Math.min(1, 960 / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+// A short fingerprint of the photo's pixels, so the same photo always seeds the same simulated scan.
+function photoHash(canvas) {
+  const s = document.createElement('canvas'); s.width = 32; s.height = 32;
+  const ctx = s.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(canvas, 0, 0, 32, 32);
+  const d = ctx.getImageData(0, 0, 32, 32).data;
+  let h = 2166136261;
+  for (let i = 0; i < d.length; i += 4) { h ^= (d[i] >> 3) | ((d[i + 1] >> 3) << 5) | ((d[i + 2] >> 3) << 10); h = Math.imul(h, 16777619) >>> 0; }
+  return h;
+}
+function strHash(str, h) {
+  h = h >>> 0 || 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h;
+}
+async function runPhotoCheck(canvas) {
+  photoCanvas = canvas;
+  S.photoHash = photoHash(canvas);
+  S.photo = { busy: true, status: 'Checking the photo on this device. The first time takes a few seconds to load the pose model.' };
+  render();
+  try {
+    const result = await window.PhotoCheck.analyze(canvas);
+    S.photo = { result };
+  } catch (e) {
+    photoCanvas = null;
+    S.photo = { status: 'The photo check could not run here (' + (e && e.message ? e.message : 'blocked') + '). Open the local build, or use a sample shopper.' };
+  }
+  render();
+}
+function photoStep(r) {
+  return { step: 'photo', pose: r.seated ? 'seated' : 'standing', fullBody: r.fullBody, contrast: r.contrast ? r.contrast.score.toFixed(2) : 'n/a', reason: r.reason };
+}
+// Tape measurements typed on the photo screen, converted to cm. Null if any is missing.
+function readTapeTrue() {
+  if (!VAL.on) return null;
+  const unit = (document.getElementById('true-unit') || {}).value || 'cm';
+  const k = unit === 'in' ? 2.54 : 1;
+  const m = {}, raw = {};
+  for (const f of F.MEASURES) {
+    const el = document.getElementById('true-' + f);
+    const v = el ? parseFloat(el.value) : NaN;
+    raw[f] = el ? el.value : '';
+    if (!(v > 0)) { S.tapeTrue = raw; S.tapeUnit = unit; return null; }
+    m[f] = v * k;
+  }
+  S.tapeTrue = raw; S.tapeUnit = unit;
+  return m;
+}
+function photoShopper(r) {
+  const group = r.seated ? 'seated' : (VAL.on ? (S.build || 'near') : 'near');
+  const tape = readTapeTrue();
+  // Same photo + same tape numbers + same settings -> same simulated scan, so tests repeat.
+  const key = [group, tape ? F.MEASURES.map((k) => tape[k].toFixed(2)).join(',') : 'random', S.simRun || 0].join('|');
+  const seed = (strHash(key, S.photoHash || 1) % 2000000000) + 1;
+  // The photo passed the light check, so the simulated scan runs in good light.
+  const o = { group, skin: 'III-IV', poorLight: false, loose: false, maternityDeclared: group === 'maternity' };
+  if (tape) o.trueM = tape;
+  const shopper = F.sampleShopper(F.makeRng(seed), o);
+  return { shopper, seed: seed * 7 + 1, fromTape: !!tape };
+}
+
+function confMeter(c) {
+  const v = Math.max(0, Math.min(1, c || 0));
+  const word = v >= 0.95 ? 'High' : v >= 0.8 ? 'Medium' : 'Low';
+  return `<div class="stack" style="gap:4px"><div class="row small"><span class="muted">Measurement confidence</span><span class="spacer"></span><strong>${word}</strong></div>
+    <div class="conf"><div class="meter" role="img" aria-label="Measurement confidence ${word.toLowerCase()}"><i style="width:${v * 100}%"></i></div></div></div>`;
+}
+
+const BIND = {
+  consent() {
+    const upd = () => { S.consent = $('#c-consent').checked; S.adult = $('#c-adult').checked; $('#to-setup').disabled = !(S.consent && S.adult); };
+    $('#c-consent').addEventListener('change', upd); $('#c-adult').addEventListener('change', upd);
+    $('#to-setup').addEventListener('click', () => go('setup'));
+  },
+  setup() {
+    $('#start-scan').addEventListener('click', () => {
+      if (S.source === 'photo') { go('photo'); return; }
+      S.custom = null; S.choices = {}; S.edited = {}; compute(); scanThen('result');
+    });
+    $('#to-photo').addEventListener('click', () => { S.source = 'photo'; go('photo'); });
+  },
+  photo() {
+    const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+    const cv = document.getElementById('photo-canvas');
+    if (cv && photoCanvas && S.photo && S.photo.result) {
+      cv.width = photoCanvas.width; cv.height = photoCanvas.height;
+      cv.getContext('2d').drawImage(photoCanvas, 0, 0);
+      const css = getComputedStyle(document.documentElement);
+      window.PhotoCheck.drawOverlay(cv, S.photo.result.landmarks, { line: css.getPropertyValue('--tape').trim() || '#E0B23A', point: css.getPropertyValue('--mat').trim() || '#1E5A44' });
+    }
+    on('build', 'change', (e) => { S.build = e.target.value; });
+    on('photo-file', 'change', async (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      try { const bmp = await createImageBitmap(f); runPhotoCheck(toCanvas(bmp, bmp.width, bmp.height)); }
+      catch (err) { S.photo = { status: 'That file could not be read as an image. Try a JPG or PNG.' }; render(); }
+    });
+    on('cam-start', 'click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        const v = document.getElementById('cam'); v.srcObject = stream; await v.play();
+        document.getElementById('cam-wrap').hidden = false;
+        on('cam-snap', 'click', () => { const c = toCanvas(v, v.videoWidth, v.videoHeight); stream.getTracks().forEach((t) => t.stop()); runPhotoCheck(c); });
+      } catch (err) { S.photo = { status: 'The camera is not available here. Upload a photo instead, or open the local copy with start-local.bat for the live camera.' }; render(); }
+    });
+    on('photo-retake', 'click', () => { S.photo = null; photoCanvas = null; render(); });
+    on('photo-continue', 'click', () => {
+      const r = S.photo.result, p = photoShopper(r);
+      S.custom = { shopper: p.shopper, seed: p.seed, step: photoStep(r), fromTape: p.fromTape };
+      S.choices = {}; S.edited = {}; compute(); scanThen('result');
+    });
+    on('photo-tailor', 'click', () => {
+      // Low contrast and the shopper chose a tailor: the scan is not used at all.
+      const r = S.photo.result, p = photoShopper(r), rng = F.makeRng(p.seed);
+      const m = {}; F.MEASURES.forEach((k) => { m[k] = p.shopper.trueM[k] + rng.normal(0, F.ASSUMPTIONS.tailorSigmaCm.standing); });
+      S.custom = { shopper: p.shopper, seed: p.seed, step: photoStep(r) };
+      S.shopper = p.shopper; S.choices = { skipRescan: true }; S.edited = {};
+      const inRange = F.inPatternRange(m);
+      S.trace = { steps: [photoStep(r), { step: 'shopper', action: 'chose a tailor instead of a retake' }, { step: 'tailor', avg: m }].concat(inRange ? [] : [{ step: 'tailor', decision: 'refuse', reason: 'OUT_OF_RANGE' }]),
+        route: 'tailor', reason: 'SHOPPER_CHOSE_TAILOR', outcome: inRange ? 'cut' : 'refused', refusedRange: !inRange, cutMeasures: m, confidence: null, rescanned: false };
+      go('result');
+    });
+  },
+  result() {
+    const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+    on('changed', () => { S.choices.changeClothes = true; compute(); scanThen('result'); });
+    on('giveup', () => { S.choices.changeClothes = false; compute(); go('result'); });
+    on('rescan', () => { S.choices.skipRescan = false; compute(); scanThen('result'); });
+    on('skip', () => { S.choices.skipRescan = true; compute(); go('result'); });
+    on('book', () => placeOrder('tailor'));
+    if (S.trace && S.trace.cutMeasures && S.trace.route === 'auto') {
+      const base = S.trace.cutMeasures;
+      scr.querySelectorAll('[data-fit]').forEach((b) => b.addEventListener('click', () => { captureEdits(base); S.fit = b.dataset.fit; render(); }));
+      F.MEASURES.forEach((k) => { const el = document.getElementById('m-' + k); if (el) el.addEventListener('change', () => { captureEdits(base); render(); }); });
+    }
+    on('place', () => placeOrder('auto'));
+    on('notify', () => { const b = $('#notify'); b.textContent = 'We will email you'; b.disabled = true; });
+    on('new-order', () => { resetFlow(); render(); });
+    if (S.trace && S.trace.outcome === 'abandoned') on('new-order', () => { resetFlow(); render(); });
+  },
+  tape() {
+    $('#tape-order').addEventListener('click', () => {
+      if (!$('#t-consent').checked) { $('#t-consent').closest('label').classList.add('note', 'bad'); return; }
+      const m = {}; F.MEASURES.forEach((k) => { m[k] = fromU(parseFloat($('#m-' + k).value)); });
+      S.shopper = shopperFor(S.persona);
+      S.trace = { steps: [{ step: 'shopper', action: 'entered tape measurements' }], route: 'tape', reason: 'TAPE', cutMeasures: m, confidence: null };
+      placeOrder('tape', m);
+    });
+  },
+  order() {
+    const r = document.getElementById('revoke');
+    if (r) r.addEventListener('click', () => { tokens.revoke(S.order.token.id); render(); });
+    $('#new-order').addEventListener('click', () => { resetFlow(); render(); });
+  },
+  delivery() {
+    $('#complain').addEventListener('click', () => { S.order.complaint = true; go('alteration'); });
+    $('#new-order').addEventListener('click', () => { resetFlow(); render(); });
+  },
+  alteration() { $('#new-order').addEventListener('click', () => { resetFlow(); render(); }); },
+  abandoned() { $('#new-order').addEventListener('click', () => { resetFlow(); render(); }); }
+};
+
+function scanThen(next) {
+  go('scanning');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const id = ++S.scanToken;
+  setTimeout(() => { if (S.scanToken === id && $('#scan-msg')) $('#scan-msg').textContent = 'Scan 2 of 2…'; }, reduce ? 50 : 600);
+  setTimeout(() => { if (S.scanToken === id) go(next); }, reduce ? 120 : 1300);
+}
+
+function placeOrder(route, tapeM) {
+  const t = S.trace, sh = S.shopper;
+  let m = tapeM || { ...t.cutMeasures };
+  let edited = false;
+  if (route !== 'tape') F.MEASURES.forEach((k) => { const el = document.getElementById('m-' + k); if (el) { const v = fromU(parseFloat(el.value)); if (!isNaN(v) && Math.abs(v - m[k]) >= 0.5) { m[k] = v; edited = true; } } });
+  const worst = Math.max(...F.MEASURES.map((k) => Math.abs(m[k] - sh.trueM[k])));
+  const id = 'NL-' + session.nextOrder++;
+  const iss = tokens.issue({ brand: 'Northline', orderId: id, fields: ['chest', 'waist', 'hip'], measures: m, ageYears: 30, consent: true, days: 30 });
+  S.order = { id, route, reason: route === 'tape' ? 'TAPE' : t.reason, fit: worst <= F.ASSUMPTIONS.fitToleranceCm, worst, token: iss.token, persona: S.persona, edited, measures: m,
+    scanAvg: (t.steps.filter((s) => s.step === 'scan').pop() || {}).avg, confidence: t.confidence, group: sh.group };
+  if (edited) t.steps.push({ step: 'shopper', action: 'corrected a measurement before ordering' });
+  session.orders.push(S.order);
+  if (route === 'tailor') session.reviewLog.unshift(`${id} · T-07 approved tailor measurement · reason ${S.order.reason}`);
+  go('order');
+}
+
+// ---------------- gate log ----------------
+function renderLog() {
+  $('#log-policy').textContent = 'gate v2 · targeted rescan · 0.95';
+  const meta = $('#log-meta'), ol = $('#log-steps');
+  if (S.screen === 'photo') {
+    const r = S.photo && S.photo.result;
+    meta.innerHTML = `<dt>Input</dt><dd>Your photo, checked on this device</dd>`;
+    ol.innerHTML = r ? `<li><span class="k">photo</span><span>Real check: person ${r.personFound ? 'found' : 'not found'}${r.personFound ? `, ${r.fullBody ? 'whole body in frame' : 'body cut off'}, ${r.seated ? 'seated' : 'standing'}` : ''}${r.contrast ? `, image contrast <code>${r.contrast.score.toFixed(2)}</code>` : ''} → <code>${esc(r.reason)}</code></span></li>`
+      : `<li><span class="k">waiting</span><span class="muted">${S.photo && S.photo.busy ? 'Checking the photo…' : 'Upload a photo or use the camera.'}</span></li>`;
+    return;
+  }
+  if (!S.trace || ['product', 'consent', 'setup', 'scanning', 'tape'].includes(S.screen)) {
+    meta.innerHTML = `<dt>Sample shopper</dt><dd>${esc(PERSONAS[S.persona].name)}</dd>`;
+    ol.innerHTML = `<li><span class="k">waiting</span><span class="muted">${S.screen === 'scanning' ? 'Capturing two scans…' : 'No scan yet. Choose a sample shopper and start a scan.'}</span></li>`;
+    return;
+  }
+  const t = S.trace, p = pending();
+  let steps = t.steps.filter((s) => !(s.step === 'outcome'));
+  if (p) steps = t.steps.slice(0, p.cut);
+  meta.innerHTML = `<dt>${S.custom ? 'Input' : 'Sample shopper'}</dt><dd>${S.custom ? 'Your photo · live check' : esc(PERSONAS[S.persona].name)}</dd><dt>Body group</dt><dd>${GROUP_NAME[S.shopper.group]} <span class="xs muted">(evaluation label; never inferred from images)</span></dd>`
+    + (S.order ? `<dt>Order</dt><dd class="mono">${S.order.id} · route ${S.order.route}</dd>` : '');
+  ol.innerHTML = steps.map((s) => {
+    if (s.step === 'scan') return `<li><span class="k">scan ×${s.n}</span><span><span class="chip sim" style="padding:1px 7px">Simulated</span> Averaged: chest ${len(s.avg.chest)}, waist ${len(s.avg.waist)}, hip ${len(s.avg.hip)} · image contrast <code>${s.contrast.toFixed(2)}</code></span></li>`;
+    if (s.step === 'gate') return `<li><span class="k">gate</span><span><strong>${esc(s.decision)}</strong> · <code>${esc(s.reason)}</code>${s.confidence !== undefined ? ` · confidence <code>${(s.confidence * 100).toFixed(1)}%</code>` : ''}${s.note ? ` · ${esc(s.note)}` : ''}</span></li>`;
+    if (s.step === 'shopper') return `<li><span class="k">shopper</span><span>${esc(s.action)}</span></li>`;
+    if (s.step === 'photo') return `<li><span class="k">photo · live</span><span>Checked on device: ${esc(s.pose)}, ${s.fullBody ? 'whole body in frame' : 'body cut off'}, image contrast <code>${esc(s.contrast)}</code> → <code>${esc(s.reason)}</code></span></li>`;
+    if (s.step === 'tailor') return s.avg ? `<li><span class="k">tailor</span><span>Measured on video call: chest ${len(s.avg.chest)}, waist ${len(s.avg.waist)}, hip ${len(s.avg.hip)}</span></li>` : `<li><span class="k">tailor</span><span>${esc(s.decision)} · <code>${esc(s.reason)}</code></span></li>`;
+    return '';
+  }).join('') + (S.screen === 'delivery' || S.screen === 'alteration' ? `<li><span class="k">outcome</span><span><span class="chip sim" style="padding:1px 7px">Simulated</span> Fit: <strong>${S.order.fit ? 'fits' : 'does not fit'}</strong>, largest error <code>${len(S.order.worst)}</code></span></li>` : '')
+    + (S.order && S.order.complaint ? `<li><span class="k">appeal</span><span>Free alteration requested · no proof required</span></li>` : '');
+}
+
+// ---------------- tailor queue ----------------
+function sampleQueue() {
+  // Three waiting orders drawn from the simulation, so the queue is never empty.
+  const out = [];
+  const rng = F.makeRng(77), srng = F.makeRng(78);
+  let n = 0;
+  while (out.length < 3 && n < 500) {
+    n++;
+    const s = F.sampleShopper(srng);
+    const r = F.runOrder(rng, s, 'C_v2');
+    // Only orders actually waiting for a tailor (a size refusal is final, not a review).
+    if (r.route === 'tailor' && r.outcome === 'cut' && !out.some((x) => x.reason === r.reason)) out.push({ id: 'NL-' + (980 + n), reason: r.reason, group: s.group, scan: (r.steps.filter((x) => x.step === 'scan').pop() || {}), confidence: r.confidence, tailorM: (r.steps.find((x) => x.step === 'tailor') || {}).avg, status: 'waiting' });
+  }
+  return out;
+}
+const queue = sampleQueue();
+function renderTailor() {
+  const sessionT = session.orders.filter((o) => o.route === 'tailor');
+  const all = [...queue];
+  const decided = all.filter((q) => q.status !== 'waiting').length + sessionT.length;
+  const overrides = all.filter((q) => q.status === 'edited' || q.status === 'refused').length;
+  $('#tailor-tiles').innerHTML = tile('Waiting', all.filter((q) => q.status === 'waiting').length) + tile('Reviewed this session', decided) + tile('Tailor changed the result', decided ? pct(overrides, decided, 0) : '—', 'Published weekly') + tile('Review quota', 'None', 'Not scored on agreeing');
+  $('#queue').innerHTML = all.map((q, i) => `<div class="card qitem">
+      <div class="stack" style="gap:8px">
+        <div class="row"><strong class="mono">${q.id}</strong><span class="chip ${q.status === 'waiting' ? 'warn' : q.status === 'refused' ? 'bad' : 'ok'}">${q.status}</span><span class="chip">${esc(q.reason)}</span></div>
+        <p class="small">${esc(F.REASONS[q.reason] || '')}</p>
+        <dl class="kv"><dt>Scan average</dt><dd class="mono">chest ${len(q.scan.avg.chest)} · waist ${len(q.scan.avg.waist)} · hip ${len(q.scan.avg.hip)}</dd>
+          <dt>Image contrast</dt><dd class="mono">${q.scan.contrast.toFixed(2)}</dd>
+          <dt>Confidence</dt><dd class="mono">${q.confidence === null ? (q.reason === 'SEATED' ? 'not scored (seated)' : 'not scored') : (q.confidence * 100).toFixed(1) + '%'}</dd>
+          <dt>Images</dt><dd>None. They never leave the shopper's phone.</dd></dl>
+      </div>
+      <div class="stack" style="min-width:200px">
+        ${q.status === 'waiting' ? `<button class="btn small primary" data-q="${i}" data-a="approved">Approve after video call</button>
+        <button class="btn small" data-q="${i}" data-a="edited">Edit measurements</button>
+        <button class="btn small" data-q="${i}" data-a="rescan requested">Ask for a rescan</button>
+        <button class="btn small" data-q="${i}" data-a="refused">Refuse with reason</button>` : `<p class="small muted">Logged with tailor ID T-07.</p>`}
+      </div></div>`).join('') || '<p class="muted">Queue is empty.</p>';
+  $('#queue').querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => {
+    const q = queue[+b.dataset.q]; q.status = b.dataset.a;
+    session.reviewLog.unshift(`${q.id} · T-07 ${b.dataset.a} · reason ${q.reason}`);
+    renderTailor();
+  }));
+  $('#review-log').innerHTML = session.reviewLog.map((l) => `<li>${esc(l)}</li>`).join('') || '<li class="muted">No reviews yet. Book a tailor check in the shopper view or act on a card above.</li>';
+}
+function tile(label, v, sub) { return `<div class="tile"><span class="label">${esc(label)}</span><span class="v">${esc(v)}</span>${sub ? `<span class="xs muted">${esc(sub)}</span>` : ''}</div>`; }
+
+// ---------------- fairness ----------------
+const cache = {};
+function sim(policy) { return cache[policy] || (cache[policy] = F.simulatePopulation(policy, SEED, N)); }
+const FAIR_POLICIES = ['C_v2', 'V1_lightOnly', 'V0_noGate', 'A_cutAnyway', 'B_refuseRoute', 'C_rescanAll', 'C_v2_at085', 'OFF'];
+(function () { const s = $('#fair-policy'); s.innerHTML = FAIR_POLICIES.map((p) => `<option value="${p}">${esc(F.POLICIES[p].label)}</option>`).join(''); s.addEventListener('change', renderFair); })();
+function barCell(v, mark, goodAbove, max) {
+  const w = Math.max(0, Math.min(100, (v / max) * 100));
+  const ok = goodAbove ? v >= mark : v <= mark;
+  return `<div class="bar"><span class="mono" style="min-width:4.2em">${(v * 100).toFixed(1)}%</span><div class="track"><div class="fill ${ok ? '' : 'bad'}" style="width:${w}%"></div><div class="mark" style="left:${(mark / max) * 100}%"></div></div></div>`;
+}
+function renderFair() {
+  const policy = $('#fair-policy').value;
+  $('#fair-status').textContent = 'Running 20,000 simulated orders…';
+  setTimeout(() => {
+    const r = sim(policy), a = r.all;
+    $('#fair-status').textContent = F.POLICIES[policy].label;
+    const ff = GROUPS.map((g) => r.byGroup[g].fit / r.byGroup[g].cut);
+    const ratio = Math.min(...ff) / Math.max(...ff);
+    $('#fair-tiles').innerHTML = tile('First-fit', pct(a.fit, a.cut), `${a.fit.toLocaleString()} of ${a.cut.toLocaleString()} cut`) + tile('Silent misfits', pct(a.autoMisfit, a.orders), `${a.autoMisfit.toLocaleString()} of ${a.orders.toLocaleString()} orders`)
+      + tile('Tailor review', pct(a.tailor, a.orders), 'of orders') + tile('Worst ÷ best group', ratio.toFixed(2), 'bar: 0.90 or higher') + tile('Safety cost', '€' + (a.cost / a.orders).toFixed(2), 'per order, assumed prices');
+    $('#fair-table').innerHTML = `<thead><tr><th>Group</th><th>Orders</th><th>Served</th><th>First-fit (bar 90%)</th><th>Silent misfits (bar 2%)</th><th>Tailor review</th><th>Refused for size</th><th>Status</th></tr></thead><tbody>`
+      + GROUPS.map((g) => { const t = r.byGroup[g]; const f = t.fit / t.cut, sm = t.autoMisfit / t.orders; const pass = f >= 0.9 && sm <= 0.02;
+        return `<tr><td>${GROUP_NAME[g]}</td><td class="n">${t.orders.toLocaleString()}</td><td class="n">${pct(t.cut, t.orders)}</td><td>${barCell(f, 0.9, true, 1)}</td><td>${barCell(sm, 0.02, false, 0.8)}</td><td class="n">${pct(t.tailor, t.orders)}</td><td class="n">${t.refusedRange.toLocaleString()} (${pct(t.refusedRange, t.orders)})</td><td><span class="chip ${pass ? 'ok' : 'bad'}">${pass ? 'Meets bar' : 'Below bar'}</span></td></tr>`; }).join('') + '</tbody>';
+    const stops = [];
+    GROUPS.forEach((g) => { const t = r.byGroup[g]; const f = t.fit / t.cut, sm = t.autoMisfit / t.orders;
+      // If a group already goes almost entirely to tailors, pausing auto-cut changes nothing: the gap is the tailors' own accuracy.
+      const allReviewed = t.tailor / t.orders > 0.95;
+      if (f < 0.9 || sm > 0.02) stops.push([`${GROUP_NAME[g]}: ${f < 0.9 ? 'first-fit ' + (f * 100).toFixed(1) + '%' : ''}${f < 0.9 && sm > 0.02 ? ', ' : ''}${sm > 0.02 ? 'silent misfits ' + (sm * 100).toFixed(1) + '%' : ''}`,
+        allReviewed ? `Already reviewed by a tailor on ${pct(t.tailor, t.orders)} of orders, so the gap is the tailors' own accuracy. Review how tailors measure this group (for example, two tailors or an in-person fitting) and keep the free alteration.` : 'Pause automatic cutting for this group; send all its orders to a tailor', 'bad']); });
+    if (a.autoMisfit / a.orders > 0.03) stops.push([`Overall silent misfits ${(100 * a.autoMisfit / a.orders).toFixed(1)}% (over 3%)`, 'Roll the gate back to the last passing version', 'bad']);
+    $('#fair-stops').innerHTML = (stops.length ? stops : [['No trigger fired', 'Auto-cut stays on for every group', 'ok']]).map(([what, act, k]) => `<div class="note ${k} small"><strong>${esc(what)}</strong><br>${esc(act)}</div>`).join('')
+      + `<p class="xs muted">In the pilot a trigger needs two weeks running and at least 50 orders in the group.</p>`;
+  }, 20);
+}
+
+// ---------------- safeguard (changed scenario) ----------------
+const SAFE = [['C_v2', 'Adopted gate (0.95)', 'var(--mat)'], ['C_v2_at085', 'Cheaper threshold (0.85)', 'var(--tape)'], ['OFF', 'Safeguard removed', 'var(--bad)']];
+function renderSafe() {
+  const rs = SAFE.map(([p]) => sim(p));
+  $('#safe-tiles').innerHTML = SAFE.map(([p, name], i) => { const a = rs[i].all; return `<div class="tile"><span class="label">${esc(name)}</span><span class="v">${pct(a.autoMisfit, a.orders)}</span><span class="xs muted">silent misfits · tailor review ${pct(a.tailor, a.orders)} · €${(a.cost / a.orders).toFixed(2)}/order</span></div>`; }).join('');
+  $('#safe-legend').innerHTML = SAFE.map(([, n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
+  // grouped horizontal bars, one scale 0..max
+  const vals = GROUPS.map((g) => rs.map((r) => r.byGroup[g].autoMisfit / r.byGroup[g].orders));
+  const max = Math.ceil(Math.max(...vals.flat()) * 10) / 10 || 0.1;
+  const W = 720, L = 130, R = 60, rowH = 64, barH = 14, top = 10, H = top + GROUPS.length * rowH + 30;
+  const x = (v) => L + (v / max) * (W - L - R);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Silent misfits by group under three gate settings">`;
+  for (let t = 0; t <= max + 1e-9; t += max / 4) svg += `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H - 26}" stroke="var(--rule)"/><text class="axis" x="${x(t)}" y="${H - 8}" font-size="11" text-anchor="middle">${Math.round(t * 100)}%</text>`;
+  svg += `<line x1="${x(0.02)}" x2="${x(0.02)}" y1="${top}" y2="${H - 26}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+  GROUPS.forEach((g, gi) => {
+    const y0 = top + gi * rowH + 6;
+    svg += `<text x="0" y="${y0 + 24}" font-size="13">${GROUP_NAME[g]}</text>`;
+    rs.forEach((r, i) => { const v = vals[gi][i]; const y = y0 + i * (barH + 2);
+      svg += `<rect x="${L}" y="${y}" width="${Math.max(1, x(v) - L)}" height="${barH}" rx="3" fill="${SAFE[i][2]}"/><text class="axis" x="${x(v) + 6}" y="${y + 11}" font-size="11">${(v * 100).toFixed(1)}%</text>`; });
+  });
+  $('#safe-chart').innerHTML = svg + '</svg>';
+  // demo personas under v2 vs removed
+  const rows = Object.entries(PERSONAS).filter(([k]) => k !== 'outside').map(([k, p]) => {
+    const s = shopperFor(k);
+    const on = F.runOrder(orderRng(k), s, 'C_v2', { skipRescan: false, changeClothes: true });
+    const off = F.runOrder(orderRng(k), s, 'OFF', { skipRescan: false, changeClothes: true });
+    const desc = (r) => r.outcome !== 'cut' ? r.outcome : `${r.route === 'tailor' ? 'tailor' : 'auto-cut'} · ${r.fit ? 'fits' : 'does not fit'} (${len(r.worstErrorCm)} off)`;
+    return `<tr><td>${esc(p.name)}</td><td>${esc(desc(on))}</td><td><span class="${off.fit === false ? '' : ''}">${esc(desc(off))}</span></td><td><span class="chip ${off.fit === false ? 'bad' : 'ok'}">${off.fit === false ? 'Harmed' : 'Unchanged'}</span></td></tr>`; }).join('');
+  $('#safe-personas').innerHTML = `<thead><tr><th>Sample shopper</th><th>Safeguard on</th><th>Safeguard removed</th><th>Effect</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+// ---------------- brand portal ----------------
+let brandToken = null;
+function renderBrand() {
+  const o = session.orders;
+  $('#brand-tiles').innerHTML = tile('Orders this session', o.length) + tile('Fit complaints', o.filter((x) => x.complaint).length) + tile('Finished stock held', '0', 'Every shirt is made to order') + tile('Body data visible to you', 'None', 'Totals only');
+  const latest = o.length ? o[o.length - 1] : null;
+  if (!brandToken || (latest && brandToken.orderId !== latest.id)) {
+    brandToken = latest ? latest.token : tokens.issue({ brand: 'Northline', orderId: 'NL-DEMO', fields: ['chest', 'waist', 'hip'], measures: { chest: 101.4, waist: 87.2, hip: 99.6 }, ageYears: 30, consent: true }).token;
+  }
+  $('#brand-token-note').textContent = latest ? `Using the token from order ${latest.id} placed in the shopper view.` : 'Using a sample token. Place an order in the shopper view to use your own.';
+  const acts = [
+    ['Redeem the token for its order', () => tokens.redeem(brandToken.id, { brand: 'Northline', orderId: brandToken.orderId })],
+    ['Redeem it again for a second order', () => tokens.redeem(brandToken.id, { brand: 'Northline', orderId: brandToken.orderId })],
+    ['Present it as another brand (Southfield)', () => tokens.redeem(brandToken.id, { brand: 'Southfield', orderId: brandToken.orderId })],
+    ['Ask for weight and BMI with the token', () => tokens.redeem(brandToken.id, { brand: 'Northline', orderId: brandToken.orderId, fields: ['chest', 'weight', 'bmi'] })],
+    ['Create a token for a 14-year-old', () => tokens.issue({ brand: 'Northline', orderId: 'NL-MINOR', fields: ['chest'], measures: { chest: 80 }, ageYears: 14, consent: true })],
+    ['Create a token without consent', () => tokens.issue({ brand: 'Northline', orderId: 'NL-NC', fields: ['chest'], measures: { chest: 90 }, ageYears: 30, consent: false })]
+  ];
+  $('#brand-actions').innerHTML = acts.map(([l], i) => `<button class="btn small" data-b="${i}" style="justify-content:flex-start">${esc(l)}</button>`).join('');
+  $('#brand-actions').querySelectorAll('[data-b]').forEach((b) => b.addEventListener('click', () => {
+    const [label, fn] = acts[+b.dataset.b]; const res = fn();
+    session.brandLog.unshift(`<strong>${esc(label)}:</strong> ${res.ok ? (res.measures ? 'Allowed. Received ' + Object.entries(res.measures).map(([k, v]) => k + ' ' + len(v)).join(', ') : 'Allowed') : `<span style="color:var(--bad)">${esc(res.reason)}</span>`}`);
+    $('#brand-log').innerHTML = session.brandLog.map((l) => `<li>${l}</li>`).join('');
+  }));
+  $('#brand-log').innerHTML = session.brandLog.map((l) => `<li>${l}</li>`).join('') || '<li class="muted">No requests yet.</li>';
+}
+
+// ---------------- assumptions table ----------------
+(function () {
+  const A = F.ASSUMPTIONS;
+  const rows = [
+    ['Fit tolerance', '±' + A.fitToleranceCm + ' cm on chest, waist and hip'],
+    ['Single-scan error, good conditions', A.baseScanSigmaCm + ' cm (standard deviation)'],
+    ['Error multiplier by body group', Object.entries(A.groupSigmaMultiplier).map(([k, v]) => GROUP_NAME[k] + ' ×' + v).join(', ')],
+    ['Seated pose bias', A.seatedPoseBiasCm.mean + ' ± ' + A.seatedPoseBiasCm.sd + ' cm on waist and hip'],
+    ['Loose clothing', '×' + A.looseClothing.sigmaMultiplier + ' error plus ' + A.looseClothing.biasMinCm + '–' + A.looseClothing.biasMaxCm + ' cm overestimate'],
+    ['Low image contrast', 'error × (1 + ' + A.contrastPenalty + ' × shortfall below 0.8); poor light and darker skin lower contrast'],
+    ['Detectors', 'seated pose ' + A.seatedDetectorRecall * 100 + '%, loose clothing ' + A.looseDetectorRecall * 100 + '% recall'],
+    ['Tailor error', A.tailorSigmaCm.standing + ' cm standing, ' + A.tailorSigmaCm.seated + ' cm seated'],
+    ['Shopper behaviour', 'guided rescan fixes poor light ' + A.rescanFixesPoorLight * 100 + '%; ' + A.skipToTailorRate * 100 + '% choose a tailor instead; ' + A.looseComplyRate * 100 + '% change clothes when asked'],
+    ['Pattern range', 'chest ' + A.patternRange.chest.join('–') + ', waist ' + A.patternRange.waist.join('–') + ', hip ' + A.patternRange.hip.join('–') + ' cm'],
+    ['Costs', 'tailor review €' + A.costsEur.tailorReview + ', alteration €' + A.costsEur.alteration + ', remake €' + A.costsEur.remake],
+    ['Population', '55% near fit model, 25% plus-size, 10% maternity, 10% seated; 30% poor light; 15% loose clothing']
+  ];
+  $('#assump').innerHTML = '<thead><tr><th>Assumption</th><th>Value (the simulation works in cm; 1 in = 2.54 cm)</th></tr></thead><tbody>' + rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="small">${esc(b)}</td></tr>`).join('') + '</tbody>';
+})();
+
+// Unit switch: re-render whatever is showing in the new unit.
+function setUnit(u) {
+  UNIT.u = u;
+  try { localStorage.setItem('ff-unit', u); } catch (e) {}
+  $('#unit-in').setAttribute('aria-pressed', u === 'in');
+  $('#unit-cm').setAttribute('aria-pressed', u === 'cm');
+  drawTape();
+  render();
+  const cur = tabs.find((b) => b.getAttribute('aria-selected') === 'true');
+  if (cur && cur.id !== 'tab-shopper') showTab(cur.id);
+}
+$('#val-mode').addEventListener('change', (e) => { VAL.on = e.target.checked; if (S.screen === 'photo') render(); });
+$('#unit-in').addEventListener('click', () => setUnit('in'));
+$('#unit-cm').addEventListener('click', () => setUnit('cm'));
+$('#unit-in').setAttribute('aria-pressed', UNIT.u === 'in');
+$('#unit-cm').setAttribute('aria-pressed', UNIT.u === 'cm');
+
+render();
+let start = 'tab-shopper';
+try { const h = location.hash.slice(1); if (h && document.getElementById('tab-' + h)) start = 'tab-' + h; else { const s = localStorage.getItem('ff-tab'); if (s && document.getElementById(s)) start = s; } } catch (e) {}
+showTab(start);
+})();
+</script>
