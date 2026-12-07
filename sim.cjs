@@ -73,7 +73,7 @@ L.push('| Silent-misfit rate | garments cut automatically that do not fit | orde
 L.push('| Tailor-review rate | orders sent to a tailor | orders |');
 L.push('| Low confidence on first scan | orders whose first scan failed the gate | orders |');
 L.push('| Rescan success | rescans that passed the gate | rescans attempted |');
-L.push('| Safety cost per order | tailor reviews + alterations + remakes (EUR, assumed prices) | orders |');
+L.push('| Safety cost per order | tailor reviews + alterations + remakes (USD, assumed prices) | orders |');
 L.push('');
 
 function groupTable(run, title) {
@@ -83,7 +83,7 @@ function groupTable(run, title) {
   L.push('|---|---|---|---|---|---|---|---|---|');
   const rows = [...groups.map((g) => [groupName[g], run.byGroup[g]]), ['**All**', run.all]];
   for (const [name, t] of rows) {
-    L.push(`| ${name} | ${t.orders.toLocaleString('en-US')} | ${frac(t.cut, t.orders)} | ${frac(t.fit, t.cut)} | ${frac(t.autoMisfit, t.orders)} | ${frac(t.tailor, t.orders)} | ${t.refusedRange} | ${t.abandoned} | €${(t.cost / t.orders).toFixed(2)} |`);
+    L.push(`| ${name} | ${t.orders.toLocaleString('en-US')} | ${frac(t.cut, t.orders)} | ${frac(t.fit, t.cut)} | ${frac(t.autoMisfit, t.orders)} | ${frac(t.tailor, t.orders)} | ${t.refusedRange} | ${t.abandoned} | $${(t.cost / t.orders).toFixed(2)} |`);
   }
   const ff = groups.map((g) => num(run.byGroup[g].fit, run.byGroup[g].cut));
   const worst = Math.min(...ff), best = Math.max(...ff);
@@ -101,7 +101,7 @@ for (const p of policies) {
   const ff = groups.map((g) => [g, num(r.byGroup[g].fit, r.byGroup[g].cut)]);
   const worst = ff.reduce((a, b) => (b[1] < a[1] ? b : a));
   const best = Math.max(...ff.map((x) => x[1]));
-  L.push(`| ${F.POLICIES[p].label} | ${pct(r.all.fit, r.all.cut)} | ${pct(r.all.autoMisfit, r.all.orders)} | ${pct(r.all.tailor, r.all.orders)} | ${pct(r.all.cut, r.all.orders)} | €${(r.all.cost / r.all.orders).toFixed(2)} | ${groupName[worst[0]]} ${(worst[1] * 100).toFixed(1)}% | ${(worst[1] / best).toFixed(2)} |`);
+  L.push(`| ${F.POLICIES[p].label} | ${pct(r.all.fit, r.all.cut)} | ${pct(r.all.autoMisfit, r.all.orders)} | ${pct(r.all.tailor, r.all.orders)} | ${pct(r.all.cut, r.all.orders)} | $${(r.all.cost / r.all.orders).toFixed(2)} | ${groupName[worst[0]]} ${(worst[1] * 100).toFixed(1)}% | ${(worst[1] / best).toFixed(2)} |`);
 }
 L.push('');
 
@@ -169,7 +169,7 @@ for (const [name, a, b] of [['All', hi.all, lo.all], ...groups.map((g) => [group
   L.push(`| ${name} | ${pct(a.tailor, a.orders)} | ${pct(b.tailor, b.orders)} | ${frac(a.autoMisfit, a.orders)} | ${frac(b.autoMisfit, b.orders)} |`);
 }
 L.push('');
-L.push(`Cost per order: €${(hi.all.cost / hi.all.orders).toFixed(2)} at 0.95 vs €${(lo.all.cost / lo.all.orders).toFixed(2)} at 0.85 (assumed prices: tailor €${F.ASSUMPTIONS.costsEur.tailorReview}, alteration €${F.ASSUMPTIONS.costsEur.alteration}, remake €${F.ASSUMPTIONS.costsEur.remake}).`);
+L.push(`Cost per order: $${(hi.all.cost / hi.all.orders).toFixed(2)} at 0.95 vs $${(lo.all.cost / lo.all.orders).toFixed(2)} at 0.85 (assumed prices: tailor $${F.ASSUMPTIONS.costsEur.tailorReview}, alteration $${F.ASSUMPTIONS.costsEur.alteration}, remake $${F.ASSUMPTIONS.costsEur.remake}).`);
 L.push('');
 
 L.push('## 7. Seed spread (how much one run can move)');

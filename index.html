@@ -470,7 +470,7 @@ function measuresTable(m, editable, extra) {
 const SCREENS = {
   product: () => `
     <div class="product-art">${shirt}</div>
-    <div class="stack" style="gap:4px"><p class="label">Northline · pilot line</p><h2>Oxford shirt, made to measure</h2><p>€89 · ships in 3–5 days</p></div>
+    <div class="stack" style="gap:4px"><p class="label">Northline · pilot line</p><h2>Oxford shirt, made to measure</h2><p>$89 · ships in 3–5 days</p></div>
     <p class="small muted">Cut from Northline's own pattern, adjusted to you, sewn by a partner workshop. No stock is made in advance.</p>
     <div class="stack"><button class="btn primary" data-go="consent">Get it made to my measurements</button><button class="btn" data-go="tape">I'd rather use a tape measure</button></div>`,
 
@@ -611,7 +611,7 @@ function resultScreen() {
     ${measuresTable(t.cutMeasures, true)}
     <p class="xs muted">Know your numbers? Tap one to adjust it.</p>
     ${shirtBlock(currentMeasures(t.cutMeasures), true)}
-    <button class="btn primary" id="place">Place order · €89</button>`;
+    <button class="btn primary" id="place">Place order · $89</button>`;
 }
 
 function photoChecks(r) {
@@ -914,7 +914,7 @@ function renderFair() {
     const ff = GROUPS.map((g) => r.byGroup[g].fit / r.byGroup[g].cut);
     const ratio = Math.min(...ff) / Math.max(...ff);
     $('#fair-tiles').innerHTML = tile('First-fit', pct(a.fit, a.cut), `${a.fit.toLocaleString()} of ${a.cut.toLocaleString()} cut`) + tile('Silent misfits', pct(a.autoMisfit, a.orders), `${a.autoMisfit.toLocaleString()} of ${a.orders.toLocaleString()} orders`)
-      + tile('Tailor review', pct(a.tailor, a.orders), 'of orders') + tile('Worst ÷ best group', ratio.toFixed(2), 'bar: 0.90 or higher') + tile('Safety cost', '€' + (a.cost / a.orders).toFixed(2), 'per order, assumed prices');
+      + tile('Tailor review', pct(a.tailor, a.orders), 'of orders') + tile('Worst ÷ best group', ratio.toFixed(2), 'bar: 0.90 or higher') + tile('Safety cost', '$' + (a.cost / a.orders).toFixed(2), 'per order, assumed prices');
     $('#fair-table').innerHTML = `<thead><tr><th>Group</th><th>Orders</th><th>Served</th><th>First-fit (bar 90%)</th><th>Silent misfits (bar 2%)</th><th>Tailor review</th><th>Refused for size</th><th>Status</th></tr></thead><tbody>`
       + GROUPS.map((g) => { const t = r.byGroup[g]; const f = t.fit / t.cut, sm = t.autoMisfit / t.orders; const pass = f >= 0.9 && sm <= 0.02;
         return `<tr><td>${GROUP_NAME[g]}</td><td class="n">${t.orders.toLocaleString()}</td><td class="n">${pct(t.cut, t.orders)}</td><td>${barCell(f, 0.9, true, 1)}</td><td>${barCell(sm, 0.02, false, 0.8)}</td><td class="n">${pct(t.tailor, t.orders)}</td><td class="n">${t.refusedRange.toLocaleString()} (${pct(t.refusedRange, t.orders)})</td><td><span class="chip ${pass ? 'ok' : 'bad'}">${pass ? 'Meets bar' : 'Below bar'}</span></td></tr>`; }).join('') + '</tbody>';
@@ -934,7 +934,7 @@ function renderFair() {
 const SAFE = [['C_v2', 'Adopted gate (0.95)', 'var(--mat)'], ['C_v2_at085', 'Cheaper threshold (0.85)', 'var(--tape)'], ['OFF', 'Safeguard removed', 'var(--bad)']];
 function renderSafe() {
   const rs = SAFE.map(([p]) => sim(p));
-  $('#safe-tiles').innerHTML = SAFE.map(([p, name], i) => { const a = rs[i].all; return `<div class="tile"><span class="label">${esc(name)}</span><span class="v">${pct(a.autoMisfit, a.orders)}</span><span class="xs muted">silent misfits · tailor review ${pct(a.tailor, a.orders)} · €${(a.cost / a.orders).toFixed(2)}/order</span></div>`; }).join('');
+  $('#safe-tiles').innerHTML = SAFE.map(([p, name], i) => { const a = rs[i].all; return `<div class="tile"><span class="label">${esc(name)}</span><span class="v">${pct(a.autoMisfit, a.orders)}</span><span class="xs muted">silent misfits · tailor review ${pct(a.tailor, a.orders)} · $${(a.cost / a.orders).toFixed(2)}/order</span></div>`; }).join('');
   $('#safe-legend').innerHTML = SAFE.map(([, n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
   // grouped horizontal bars, one scale 0..max
   const vals = GROUPS.map((g) => rs.map((r) => r.byGroup[g].autoMisfit / r.byGroup[g].orders));
@@ -1002,7 +1002,7 @@ function renderBrand() {
     ['Tailor error', A.tailorSigmaCm.standing + ' cm standing, ' + A.tailorSigmaCm.seated + ' cm seated'],
     ['Shopper behaviour', 'guided rescan fixes poor light ' + A.rescanFixesPoorLight * 100 + '%; ' + A.skipToTailorRate * 100 + '% choose a tailor instead; ' + A.looseComplyRate * 100 + '% change clothes when asked'],
     ['Pattern range', 'chest ' + A.patternRange.chest.join('–') + ', waist ' + A.patternRange.waist.join('–') + ', hip ' + A.patternRange.hip.join('–') + ' cm'],
-    ['Costs', 'tailor review €' + A.costsEur.tailorReview + ', alteration €' + A.costsEur.alteration + ', remake €' + A.costsEur.remake],
+    ['Costs', 'tailor review $' + A.costsEur.tailorReview + ', alteration $' + A.costsEur.alteration + ', remake $' + A.costsEur.remake],
     ['Population', '55% near fit model, 25% plus-size, 10% maternity, 10% seated; 30% poor light; 15% loose clothing']
   ];
   $('#assump').innerHTML = '<thead><tr><th>Assumption</th><th>Value (the simulation works in cm; 1 in = 2.54 cm)</th></tr></thead><tbody>' + rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="small">${esc(b)}</td></tr>`).join('') + '</tbody>';
